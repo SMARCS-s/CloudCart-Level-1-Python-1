@@ -1,0 +1,16 @@
+# Start Jenkins on your laptop:  docker compose up -d --build
+# Open http://localhost:8081 and unlock it with:  docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+# Learning setup only: it runs as root and shares the Docker socket so Jenkins can build images.
+services:
+  jenkins:
+    build: .
+    user: root
+    ports:
+      - "8081:8080"
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:

@@ -1,0 +1,14 @@
+# Run the app locally the same way it runs on the server: docker compose up --build
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_DB_PATH: /data/db.sqlite3
+    volumes:
+      - app-data:/data
+    restart: unless-stopped
+
+volumes:
+  app-data:

@@ -1,0 +1,33 @@
+# Needs the same repository secrets as cicd.yml.
+# Roll back: run this workflow by hand (Actions tab > Rollback > Run workflow) and type the image tag
+# (a commit id) of the version to go back to. Find tags on Docker Hub or in an earlier CI/CD run.
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag (commit id) to deploy"
+        required: true
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            DB_PASSWORD='${{ secrets.DB_PASSWORD }}'
+            docker network create cloudcart-net 2>/dev/null || true
+            DB_ARGS=""
+            if [ -n "$DB_PASSWORD" ]; then
+              docker start cloudcart-db 2>/dev/null || docker run -d --name cloudcart-db --network cloudcart-net --restart unless-stopped -v cloudcart-pgdata:/var/lib/postgresql/data -e POSTGRES_DB=cloudcart -e POSTGRES_USER=cloudcart -e POSTGRES_PASSWORD="$DB_PASSWORD" postgres:16-alpine
+              DB_ARGS="-e DB_HOST=cloudcart-db -e DB_NAME=cloudcart -e DB_USER=cloudcart -e DB_PASSWORD=$DB_PASSWORD"
+              sleep 8
+            fi
+            docker pull ${{ secrets.DOCKERHUB_USERNAME }}/cloudcart-python:${{ github.event.inputs.tag }}
+            docker rm -f cloudcart || true
+            docker run -d --name cloudcart --restart unless-stopped --network cloudcart-net -p 80:8000 -v cloudcart-data:/data -e DJANGO_DB_PATH=/data/db.sqlite3 -e DJANGO_DEBUG=false -e DJANGO_SECRET_KEY=${{ secrets.DJANGO_SECRET_KEY }} $DB_ARGS ${{ secrets.DOCKERHUB_USERNAME }}/cloudcart-python:${{ github.event.inputs.tag }}
