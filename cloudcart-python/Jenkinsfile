@@ -29,12 +29,14 @@ pipeline {
         stage('Test') {
             when { expression { return !params.ROLLBACK_TAG } }
             steps {
+                dir('cloudcart-python'){
                 sh '''
                     python3 -m venv .venv
                     . .venv/bin/activate
                     pip install -r requirements.txt
                     python cloudcart/manage.py test
                 '''
+            }
             }
         }
 
