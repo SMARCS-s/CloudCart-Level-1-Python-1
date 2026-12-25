@@ -108,3 +108,4 @@ for Jenkins. The laptop route is easier for a one-week sprint.
 - An Application Load Balancer in front of the server
 - Move the image from Docker Hub to Amazon ECR
 - Move the database from a container to Amazon RDS (free tier)
++++++++++++++++
