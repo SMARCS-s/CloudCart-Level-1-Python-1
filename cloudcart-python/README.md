@@ -100,6 +100,8 @@ for Jenkins. The laptop route is easier for a one-week sprint.
 
 ## Stretch goals (only after the core path works)
 
+****************************
+
 - Terraform for the EC2 server and security group
 - Trivy image scan in the pipeline
 - An Application Load Balancer in front of the server
